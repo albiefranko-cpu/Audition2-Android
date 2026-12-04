@@ -1,0 +1,52 @@
+name: build-android-a5
+
+# Galaxy A5 build (modern Android: ARMv7/ARM64, Android 4.4+). Uses the current toolchain - NDK,
+# Gradle and SDL2 2.30 - via SDL's own android-project template, so this is far more reliable than
+# the old Mini build. Download the A2O-Android-A5 artifact (.apk) and install it.
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [ "src/**", "android5/**", ".github/workflows/build-android-a5.yml" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Assemble SDL android-project + our engine
+        run: |
+          set -e
+          git clone --depth 1 -b release-2.30.9 https://github.com/libsdl-org/SDL SDLsrc
+          cp -r SDLsrc/android-project a5
+          cp -r SDLsrc a5/app/jni/SDL
+          # our engine module replaces the placeholder src
+          rm -rf a5/app/jni/src
+          cp -r android5/jni/src a5/app/jni/src
+          cp src/a2v.c src/gles_compat.c src/gles_compat.h src/stb_vorbis.c src/stb_vorbis_impl.c src/stb_truetype.h a5/app/jni/src/
+          cp android5/jni/Application.mk a5/app/jni/Application.mk
+          # app id (decides the on-device data folder) + ABIs
+          sed -i 's/org.libsdl.app/com.a2o.overdrive/g' a5/app/build.gradle a5/app/src/main/AndroidManifest.xml || true
+          sed -i 's/applicationId .*/applicationId "com.a2o.overdrive"/' a5/app/build.gradle || true
+
+      - name: Build APK (Gradle picks the NDK)
+        run: |
+          cd a5
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          find a5 -name '*-debug.apk' -exec cp {} dist/A2O-A5-debug.apk \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: A2O-Android-A5
+          path: dist/*.apk

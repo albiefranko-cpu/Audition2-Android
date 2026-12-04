@@ -1,0 +1,1 @@
+Put .ogg songs here + list them in ../songs.txt. Add a font.ttf to A2V_data/.

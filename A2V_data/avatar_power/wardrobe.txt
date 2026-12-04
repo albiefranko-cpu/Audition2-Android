@@ -1,0 +1,6 @@
+3	JAK_0087	msexy_jak_0087.a2m
+3	JAK_0034	msexy_jak_0034.a2m
+2	PAT_0087	msexy_pat_0087.a2m
+2	PAT_0043	msexy_pat_0043.a2m
+5	SHS_0088	msexy_shs_0088.a2m
+5	SHS_0044	msexy_shs_0044.a2m

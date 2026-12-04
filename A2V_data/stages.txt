@@ -1,0 +1,2 @@
+Beach	1
+Station	1
